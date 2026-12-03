@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Фёдор Оз</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; cursor: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0b132b 0%, #1c2541 50%, #3a506b 100%);
+      background-size: cover; background-position: center; color: #fff;
+    }
+    #smiley-cursor {
+      position: fixed; width: 28px; height: 28px;
+      pointer-events: none; z-index: 99999;
+      transform: translate(-50%, -50%);
+      font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    }
+    #boot-screen {
+      position: fixed; inset: 0; background: #000080;
+      color: #ffff55; font-family: 'Courier New', monospace;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 50000; transition: opacity 0.4s ease;
+    }
+    .boot-box { border: 4px double #55ffff; padding: 28px 48px; text-align: center; background: #0000aa; }
+    .boot-title { font-size: 38px; font-weight: bold; letter-spacing: 3px; color: #fff; }
+    .boot-sub { font-size: 20px; margin-top: 8px; color: #55ffff; }
+    .loader-bar { width: 260px; height: 10px; background: #000; border: 1px solid #55ffff; margin: 20px auto 0; }
+    .loader-fill { width: 0%; height: 100%; background: #55ff55; animation: load 1.4s forwards; }
+    @keyframes load { to { width: 100%; } }
+    #desktop { position: relative; width: 100%; height: calc(100% - 46px); padding: 16px; }
+    .icons-grid { display: grid; grid-template-columns: repeat(2, 98px); gap: 12px; width: fit-content; }
+    .icon {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 8px 4px; border-radius: 8px; text-align: center;
+    }
+    .icon:hover { background: rgba(255, 255, 255, 0.2); }
+    .icon-img {
+      width: 46px; height: 46px; border-radius: 10px;
+      background: rgba(11, 19, 43, 0.85);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: bold; margin-bottom: 5px;
+      border: 1px solid rgba(85, 255, 255, 0.5);
+    }
+    .icon span { font-size: 12px; text-shadow: 0 1px 3px #000; font-weight: 500; }
+    .center-mascot {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center; pointer-events: none; opacity: 0.85;
+    }
+    .center-mascot svg { width: 130px; height: 130px; }
+    .mascot-label { font-size: 18px; font-weight: bold; color: #55ffff; text-shadow: 0 2px 4px #000; }
+    #context-menu {
+      position: fixed; display: none; width: 245px; background: #f8fafc; color: #0f172a;
+      border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      border: 1px solid #cbd5e1; padding: 6px 0; z-index: 40000; font-size: 13px;
+    }
+    .ctx-item { padding: 8px 14px; display: flex; align-items: center; gap: 8px; }
+    .ctx-item:hover { background: #e0f2fe; color: #0284c7; }
+    .ctx-sep { height: 1px; background: #e2e8f0; margin: 4px 0; }
+    .window {
+      position: absolute; top: 45px; left: 230px;
+      width: 640px; min-height: 360px;
+      background: #f5f7fa; color: #1e293b;
+      border-radius: 10px; box-shadow: 0 15px 38px rgba(0,0,0,0.6);
+      display: none; flex-direction: column; overflow: hidden;
+      border: 2px solid #38bdf8;
+    }
+    .win-header {
+      background: #0f172a; color: #fff; padding: 8px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; font-weight: 600;
+    }
+    .win-controls button {
+      background: #ef4444; border: none; color: #fff;
+      width: 24px; height: 24px; border-radius: 4px; font-weight: bold;
+    }
+    .win-body { padding: 14px; flex: 1; user-select: text; overflow: auto; }
+    .btn {
+      background: #0284c7; color: #fff; border: none;
+      padding: 7px 12px; border-radius: 5px; font-size: 13px; margin: 2px 4px 2px 0;
+    }
+    .btn:hover { background: #0369a1; }
+    .temple-tabs {
+      background: #000080; padding: 6px; display: flex; flex-wrap: wrap; gap: 6px;
+      border-bottom: 2px solid #55ffff;
+    }
+    .t-btn {
+      background: #00aaaa; color: #000; font-family: 'Courier New', monospace;
+      font-weight: bold; border: 2px solid #fff; padding: 4px 10px; font-size: 12px;
+    }
+    .t-btn.active { background: #ffff55; color: #000080; }
+    .google-logo { font-size: 44px; font-weight: bold; margin: 8px 0 12px; }
+    .g-blue { color: #4285F4; } .g-red { color: #EA4335; }
+    .g-yellow { color: #FBBC05; } .g-green { color: #34A853; }
+    .google-input { width: 85%; padding: 10px 16px; border-radius: 24px; border: 1px solid #ccc; font-size: 15px; outline: none; }
+    .word-page { width: 100%; height: 195px; background: #fff; border: 1px solid #ccc; padding: 12px; outline: none; overflow-y: auto; border-radius: 4px; }
+    .excel-table { width: 100%; border-collapse: collapse; background: #fff; }
+    .excel-table th, .excel-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-size: 13px; }
+    .excel-table th { background: #dcfce7; color: #166534; }
+    .excel-table td input { width: 100%; border: none; outline: none; text-align: center; }
+    .ppt-slide { width: 100%; height: 205px; background: #fff; border: 2px solid #fed7aa; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    #taskbar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 46px;
+      background: rgba(11, 19, 43, 0.96);
+      border-top: 1px solid rgba(85, 255, 255, 0.3);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; z-index: 30000;
+    }
+    .task-left, .task-right { display: flex; align-items: center; gap: 8px; }
+    .start-btn { background: #38bdf8; color: #090d16; font-weight: bold; border: none; padding: 6px 14px; border-radius: 6px; font-size: 14px; }
+    .task-item { background: rgba(255,255,255,0.12); padding: 5px 10px; border-radius: 5px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <div id="smiley-cursor">🙂</div>
+
+  <div id="boot-screen">
+    <div class="boot-box">
+      <div class="boot-title">Фёдор Оз</div>
+      <div class="boot-sub">64-BIT RING-0 • TEMPLEOS ARCADE & DEV 🙂</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="context-menu">
+    <div class="ctx-item" onclick="location.reload()">🔄 Обновить систему</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="openWin('win-temple')">🏛️ Все игры TempleOS (3D)</div>
+    <div class="ctx-item" onclick="openWin('win-ide')">⚡ Код-Студия (IDE)</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="openWin('win-word')">📘 Создать документ Word</div>
+    <div class="ctx-item" onclick="openWin('win-excel')">📗 Создать таблицу Excel</div>
+    <div class="ctx-item" onclick="openWin('win-ppt')">📙 Создать презентацию PowerPoint</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="openWin('win-google')">🌐 Открыть Google</div>
+    <div class="ctx-item" onclick="openWin('win-os')">💻 Фёдор Оз (Мой Компьютер)</div>
+    <div class="ctx-item" onclick="openWin('win-wall')">🖼️ Сменить обои</div>
+  </div>
+
+  <div id="desktop">
+    <div class="icons-grid">
+      <div class="icon" ondblclick="openWin('win-os')">
+        <div class="icon-img">OS</div>
+        <span>Фёдор Оз</span>
+      </div>
+      <div class="icon" ondblclick="openWin('win-google')">
+        <div class="icon-img" style="color:#4285F4;">G</div>
+        <span>Google</span>
+      </div>
+      <div class="icon" ondblclick="openWin('win-temple')">
+        <div class="icon-img" style="color:#55ff55;">🏛️</div>
+        <span>TempleOS Игры</span>
+      </div>
+      <div class="icon" ondblclick="openWin('win-ide')">
+        <div class="icon-img" style="color:#ffff55;">&lt;/&gt;</div>
+        <span>Код-Студия</span>
+      </div>
+      <div class="icon" ondblclick="openWin('win-word')">
+        <div class="icon-img" style="background:#185abd;">W</div>
+        <span>Word</span>
+      </div>
+      <div class="icon" ondblclick="openWin('win-excel')">
+        <div class="icon-img" style="background:#107c41;">X</div>
+        <span>Excel</span>
+      </div>
+      <div class="icon" ondblclick="openWin('win-ppt')">
+        <div class="icon-img" style="background:#c43e1c;">P</div>
+        <span>PowerPoint</span>
+      </div>
+      <div class="icon" ondblclick="openWin('win-wall')">
+        <div class="icon-img">🖼️</div>
+        <span>Обои</span>
+      </div>
+    </div>
+
+    <div class="center-mascot">
+      <svg viewBox="0 0 120 120">
+        <ellipse cx="60" cy="68" rx="28" ry="36" fill="#111" />
+        <ellipse cx="60" cy="72" rx="19" ry="26" fill="#fff" />
+        <circle cx="60" cy="34" r="18" fill="#111" />
+        <circle cx="54" cy="30" r="4" fill="#fff" />
+        <circle cx="66" cy="30" r="4" fill="#fff" />
+        <circle cx="55" cy="30" r="2" fill="#000" />
+        <circle cx="65" cy="30" r="2" fill="#000" />
+        <polygon points="53,38 67,38 60,45" fill="#ffb300" />
+        <path d="M33,55 Q15,40 22,65 Z" fill="#111" />
+        <path d="M87,55 Q105,40 98,65 Z" fill="#111" />
+        <ellipse cx="47" cy="103" rx="10" ry="5" fill="#ffb300" />
+        <ellipse cx="73" cy="103" rx="10" ry="5" fill="#ffb300" />
+      </svg>
+      <div class="mascot-label">Linux & TempleOS Kernel</div>
+    </div>
+    <div class="window" id="win-temple" style="top:35px; left:210px; width:660px; height:470px;">
+      <div class="win-header" style="background:#000080;" onmousedown="dragStart(event, 'win-temple')">
+        <span>🏛️ TempleOS Игры — Полная коллекция классики</span>
+        <div class="win-controls"><button onclick="closeWin('win-temple')">✕</button></div>
+      </div>
+      <div class="temple-tabs">
+        <button class="t-btn active" onclick="selectTempleGame('egypt', this)">1. AfterEgypt (3D Пустыня)</button>
+        <button class="t-btn" onclick="selectTempleGame('xcaliber', this)">2. X-Caliber (3D Космос)</button>
+        <button class="t-btn" onclick="selectTempleGame('ski', this)">3. BlackDiamond (3D Лыжи)</button>
+        <button class="t-btn" onclick="selectTempleGame('varoom', this)">4. Varoom (3D Гонки)</button>
+        <button class="t-btn" onclick="selectTempleGame('castle', this)">5. Castle (Оборона)</button>
+      </div>
+      <div class="win-body" style="padding:0; background:#0000aa; display:flex; flex-direction:column;">
+        <canvas id="temple-canvas" width="656" height="350" style="display:block; margin:auto;"></canvas>
+        <div id="temple-hud" style="background:#000080; color:#ffff55; font-family:monospace; padding:7px 12px; font-size:13px; border-top:1px solid #55ffff;">
+          AfterEgypt 3D: Стрелки [← → ↑ ↓] — идти к 3D-пирамидам | Очки: 0
+        </div>
+      </div>
+    </div>
+
+    <div class="window" id="win-os" style="top:60px; left:250px;">
+      <div class="win-header" onmousedown="dragStart(event, 'win-os')">
+        <span>💻 Фёдор Оз — Мой Компьютер</span>
+        <div class="win-controls"><button onclick="closeWin('win-os')">✕</button></div>
+      </div>
+      <div class="win-body">
+        <h3 style="margin-top:0;">Фёдор Оз v6.0</h3>
+        <div style="background:#fff; padding:10px; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:8px;">
+          <b>Диск C: (Ядро Фёдор Оз + TempleOS Games)</b><br>
+          <small>Свободно 220 ГБ из 256 ГБ • 5 встроенных 3D-игр активны</small>
+        </div>
+        <div style="background:#fff; padding:10px; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:12px;">
+          <b>Диск D: (Офис Word, Excel, PowerPoint + Код-Студия)</b><br>
+          <small>Свободно 490 ГБ из 512 ГБ</small>
+        </div>
+        <button class="btn" onclick="openWin('win-temple')">🏛️ Открыть все игры TempleOS</button>
+        <button class="btn" onclick="openWin('win-ide')">⚡ Код-Студия</button>
+        <button class="btn" onclick="openWin('win-wall')">🖼️ Обои</button>
+      </div>
+    </div>
+
+    <div class="window" id="win-google" style="display:flex; top:75px; left:280px;">
+      <div class="win-header" onmousedown="dragStart(event, 'win-google')">
+        <span>🌐 Google — Поиск</span>
+        <div class="win-controls"><button onclick="closeWin('win-google')">✕</button></div>
+      </div>
+      <div class="win-body" style="text-align:center;">
+        <div class="google-logo">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+        <input id="g-query" class="google-input" type="text" placeholder="Поиск в Google..."
+               onkeydown="if(event.key==='Enter') searchGoogle()" />
+        <br><br>
+        <button class="btn" onclick="searchGoogle()">Найти в Google</button>
+        <button class="btn" style="background:#334155;" onclick="window.open('https://google.com', '_blank')">Открыть сайт Google</button>
+      </div>
+    </div>
+
+    <div class="window" id="win-ide" style="top:65px; left:290px;">
+      <div class="win-header" onmousedown="dragStart(event, 'win-ide')">
+        <span>⚡ Код-Студия Фёдор Оз (IDE для программистов)</span>
+        <div class="win-controls"><button onclick="closeWin('win-ide')">✕</button></div>
+      </div>
+      <div class="win-body">
+        <textarea id="ide-code" style="width:100%; height:145px; background:#090d16; color:#55ff55; font-family:monospace; font-size:13px; padding:10px; border-radius:6px;">
+// Программирование на Фёдор Оз:
+for (let i = 1; i <= 4; i++) {
+  log("Модуль ядра #" + i + " работает в Ring-0!");
+}</textarea>
+        <div style="margin:8px 0;">
+          <button class="btn" style="background:#16a34a;" onclick="runIdeCode()">▶ Выполнить код</button>
+          <button class="btn" style="background:#475569;" onclick="document.getElementById('ide-out').innerHTML=''">Очистить</button>
+        </div>
+        <div id="ide-out" style="background:#000; color:#55ffff; font-family:monospace; font-size:12px; padding:8px; height:85px; overflow-y:auto; border-radius:6px;">[Консоль готова...]</div>
+      </div>
+    </div>
+    <div class="window" id="win-word" style="top:85px; left:310px;">
+      <div class="win-header" style="background:#185abd;" onmousedown="dragStart(event, 'win-word')">
+        <span>📘 Фёдор Word</span>
+        <div class="win-controls"><button onclick="closeWin('win-word')">✕</button></div>
+      </div>
+      <div class="win-body">
+        <div style="margin-bottom:8px;">
+          <button class="btn" style="background:#185abd;" onclick="document.execCommand('bold')"><b>Ж</b></button>
+          <button class="btn" style="background:#185abd;" onclick="document.execCommand('italic')"><i>К</i></button>
+          <button class="btn" style="background:#107c41;" onclick="downloadWord()">💾 Сохранить</button>
+        </div>
+        <div id="word-content" class="word-page" contenteditable="true">Документ в Фёдор Оз...</div>
+      </div>
+    </div>
+
+    <div class="window" id="win-excel" style="top:95px; left:330px;">
+      <div class="win-header" style="background:#107c41;" onmousedown="dragStart(event, 'win-excel')">
+        <span>📗 Фёдор Excel</span>
+        <div class="win-controls"><button onclick="closeWin('win-excel')">✕</button></div>
+      </div>
+      <div class="win-body">
+        <table class="excel-table" id="excel-grid">
+          <tr><th>#</th><th>A</th><th>B</th></tr>
+          <tr><th>1</th><td><input value="Игра"></td><td><input value="Очки"></td></tr>
+          <tr><th>2</th><td><input value="AfterEgypt"></td><td><input class="num" type="number" value="1500"></td></tr>
+          <tr><th>3</th><td><input value="X-Caliber"></td><td><input class="num" type="number" value="3200"></td></tr>
+        </table>
+        <br>
+        <button class="btn" style="background:#107c41;" onclick="calcExcelSum()">∑ Посчитать сумму</button>
+        <span id="excel-result" style="font-weight:bold; margin-left:10px;"></span>
+      </div>
+    </div>
+
+    <div class="window" id="win-ppt" style="top:105px; left:350px;">
+      <div class="win-header" style="background:#c43e1c;" onmousedown="dragStart(event, 'win-ppt')">
+        <span>📙 Фёдор PowerPoint</span>
+        <div class="win-controls"><button onclick="closeWin('win-ppt')">✕</button></div>
+      </div>
+      <div class="win-body">
+        <div class="ppt-slide">
+          <input id="ppt-title" style="font-size:22px; font-weight:bold; color:#c43e1c; border:none; text-align:center; width:100%;" value="Фёдор Оз" />
+          <textarea id="ppt-text" style="font-size:15px; color:#333; border:none; text-align:center; width:90%; margin-top:10px;" rows="3">Все игры TempleOS, Код-Студия, Google и Office в одной системе</textarea>
+        </div>
+        <div style="margin-top:10px; display:flex; justify-content:space-between;">
+          <div>
+            <button class="btn" style="background:#c43e1c;" onclick="changeSlide(-1)">◀ Назад</button>
+            <button class="btn" style="background:#c43e1c;" onclick="changeSlide(1)">Вперёд ▶</button>
+          </div>
+          <span id="slide-num" style="font-weight:bold;">Слайд 1 из 3</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="window" id="win-wall" style="top:115px; left:370px;">
+      <div class="win-header" onmousedown="dragStart(event, 'win-wall')">
+        <span>🖼️ Обои рабочего стола</span>
+        <div class="win-controls"><button onclick="closeWin('win-wall')">✕</button></div>
+      </div>
+      <div class="win-body">
+        <p><b>Выбрать картинку с ПК:</b></p>
+        <p style="margin-top:14px;"><b>Готовые темы:</b></p>
+        <button class="btn" onclick="setPresetWall('linear-gradient(135deg, #0b132b, #1c2541, #3a506b)')">Космос Фёдор Оз</button>
+        <button class="btn" onclick="setPresetWall('#000080')">TempleOS Синий</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="taskbar">
+    <div class="task-left">
+      <button class="start-btn" onclick="openWin('win-os')">🙂 Фёдор Оз</button>
+      <div class="task-item" onclick="openWin('win-google')"><b>G</b> Google</div>
+      <div class="task-item" onclick="openWin('win-temple')" style="color:#55ff55;">🏛️ TempleOS Игры</div>
+      <div class="task-item" onclick="openWin('win-ide')" style="color:#ffff55;">&lt;/&gt; Код</div>
+      <div class="task-item" onclick="openWin('win-word')">📘 Word</div>
+      <div class="task-item" onclick="openWin('win-excel')">📗 Excel</div>
+      <div class="task-item" onclick="openWin('win-ppt')">📙 PPT</div>
+    </div>
+    <div class="task-right">
+      <span id="clock">12:00</span>
+    </div>
+  </div>
+
+  <script>
+    const cursor = document.getElementById('smiley-cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+
+    setTimeout(() => {
+      const boot = document.getElementById('boot-screen');
+      boot.style.opacity = '0';
+      setTimeout(() => boot.style.display = 'none', 400);
+    }, 1400);
+
+    const ctxMenu = document.getElementById('context-menu');
+    document.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      ctxMenu.style.display = 'block';
+      ctxMenu.style.left = Math.min(e.clientX, window.innerWidth - 250) + 'px';
+      ctxMenu.style.top = Math.min(e.clientY, window.innerHeight - 280) + 'px';
+    });
+    document.addEventListener('click', () => ctxMenu.style.display = 'none');
+
+    let zCounter = 30;
+    function openWin(id) {
+      const el = document.getElementById(id);
+      el.style.display = 'flex';
+      el.style.zIndex = ++zCounter;
+    }
+    function closeWin(id) { document.getElementById(id).style.display = 'none'; }
+
+    let activeWin = null, offsetX = 0, offsetY = 0;
+    function dragStart(e, id) {
+      activeWin = document.getElementById(id);
+      activeWin.style.zIndex = ++zCounter;
+      offsetX = e.clientX - activeWin.offsetLeft;
+      offsetY = e.clientY - activeWin.offsetTop;
+    }
+    document.addEventListener('mousemove', e => {
+      if (!activeWin) return;
+      activeWin.style.left = (e.clientX - offsetX) + 'px';
+      activeWin.style.top = (e.clientY - offsetY) + 'px';
+    });
+    document.addEventListener('mouseup', () => activeWin = null);
+
+    function searchGoogle() {
+      const q = document.getElementById('g-query').value.trim();
+      window.open(q ? 'https://google.com' + encodeURIComponent(q) : 'https://google.com', '_blank');
+    }
+    const canvas = document.getElementById('temple-canvas');
+    const ctx = canvas.getContext('2d');
+    const hud = document.getElementById('temple-hud');
+    let currentGame = 'egypt';
+    let gameScore = 0;
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.key] = true;
+      if (e.key === ' ' && currentGame === 'xcaliber') lasers.push({ x: playerX, z: 1 });
+    });
+    window.addEventListener('keyup', e => keys[e.key] = false);
+
+    let camX = 0, camZ = 0, camYaw = 0, playerX = 0;
+    let pyramids = Array.from({length: 10}, () => ({ x: (Math.random()-0.5)*24, z: 4 + Math.random()*24 }));
+    let enemies = Array.from({length: 7}, () => ({ x: (Math.random()-0.5)*14, y: (Math.random()-0.5)*4, z: 12 + Math.random()*18 }));
+    let lasers = [];
+    let trees = Array.from({length: 18}, () => ({ x: (Math.random()-0.5)*16, z: 3 + Math.random()*25 }));
+    let castleTargets = Array.from({length: 5}, () => ({ x: 80 + Math.random()*500, y: 80 + Math.random()*200, r: 22 }));
+
+    canvas.addEventListener('mousedown', e => {
+      if (currentGame !== 'castle') return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      castleTargets.forEach(t => {
+        if (Math.hypot(mx - t.x, my - t.y) < t.r + 8) {
+          gameScore += 10;
+          t.x = 60 + Math.random()*530;
+          t.y = 60 + Math.random()*230;
+        }
+      });
+    });
+
+    function selectTempleGame(name, btn) {
+      currentGame = name; gameScore = 0;
+      camX = 0; camZ = 0; camYaw = 0; playerX = 0;
+      document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function project3D(x, y, z) {
+      if (z <= 0.2) return null;
+      return [328 + (x / z) * 320, 175 + (y / z) * 320];
+    }
+
+    function loopTempleGames() {
+      if (document.getElementById('win-temple').style.display === 'flex') {
+        if (currentGame === 'egypt') {
+          if (keys['ArrowLeft']) camYaw -= 0.04;
+          if (keys['ArrowRight']) camYaw += 0.04;
+          if (keys['ArrowUp']) { camX += Math.sin(camYaw)*0.18; camZ += Math.cos(camYaw)*0.18; }
+          if (keys['ArrowDown']) { camX -= Math.sin(camYaw)*0.18; camZ -= Math.cos(camYaw)*0.18; }
+          ctx.fillStyle = '#55ffff'; ctx.fillRect(0, 0, 656, 175);
+          ctx.fillStyle = '#ffff55'; ctx.fillRect(0, 175, 656, 175);
+          pyramids.forEach(p => {
+            const dx = p.x - camX, dz = p.z - camZ;
+            if (Math.hypot(dx, dz) < 1.5) { gameScore++; p.x = camX + (Math.random()-0.5)*26; p.z = camZ + 10 + Math.random()*16; }
+            const rx = dx*Math.cos(-camYaw) - dz*Math.sin(-camYaw);
+            const rz = dx*Math.sin(-camYaw) + dz*Math.cos(-camYaw);
+            const top = project3D(rx, -1.5, rz), b1 = project3D(rx-1.2, 0.8, rz-1.2), b2 = project3D(rx+1.2, 0.8, rz-1.2), b3 = project3D(rx, 0.8, rz+1.2);
+            if (top && b1 && b2 && b3) {
+              ctx.strokeStyle = '#aa5500'; ctx.lineWidth = 2; ctx.beginPath();
+              ctx.moveTo(top[0], top[1]); ctx.lineTo(b1[0], b1[1]);
+              ctx.moveTo(top[0], top[1]); ctx.lineTo(b2[0], b2[1]);
+              ctx.moveTo(top[0], top[1]); ctx.lineTo(b3[0], b3[1]);
+              ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]); ctx.closePath(); ctx.stroke();
+            }
+          });
+          hud.innerText = `AfterEgypt 3D: Стрелки [← → ↑ ↓] — поиск 3D-пирамид | Найдено оазисов: ${gameScore}`;
+        } else if (currentGame === 'xcaliber') {
+          if (keys['ArrowLeft']) playerX -= 0.15;
+          if (keys['ArrowRight']) playerX += 0.15;
+          ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 656, 350);
+          enemies.forEach(en => {
+            en.z -= 0.14;
+            if (en.z < 0.5) { en.z = 24; en.x = (Math.random()-0.5)*14; }
+            const p = project3D(en.x - playerX, en.y, en.z);
+            if (p) {
+              const r = Math.max(4, 24 / en.z);
+              ctx.strokeStyle = '#ff5555'; ctx.lineWidth = 2; ctx.strokeRect(p[0]-r, p[1]-r, r*2, r*2);
+              ctx.beginPath(); ctx.moveTo(p[0]-r, p[1]-r); ctx.lineTo(p[0]+r, p[1]+r); ctx.stroke();
+            }
+          });
+          lasers.forEach((l, idx) => {
+            l.z += 0.6;
+            const p = project3D(l.x - playerX, 0.3, l.z);
+            if (p) { ctx.fillStyle = '#55ff55'; ctx.fillRect(p[0]-3, p[1]-3, 6, 14); }
+            enemies.forEach(en => {
+              if (Math.abs(en.z - l.z) < 1.2 && Math.abs(en.x - l.x) < 1.3) { gameScore += 100; en.z = 25; en.x = (Math.random()-0.5)*14; }
+            });
+            if (l.z > 26) lasers.splice(idx, 1);
+          });
+          hud.innerText = `X-Caliber 3D: [← →] Полёт | [Пробел] Лазерный залп | Счёт: ${gameScore}`;
+        } else if (currentGame === 'ski') {
+          if (keys['ArrowLeft']) playerX -= 0.14;
+          if (keys['ArrowRight']) playerX += 0.14;
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 656, 350);
+          trees.forEach(t => {
+            t.z -= 0.2;
+            if (t.z < 0.4) { t.z = 24; t.x = playerX + (Math.random()-0.5)*16; gameScore++; }
+            const p = project3D(t.x - playerX, 0.6, t.z);
+            if (p) {
+              const h = 45 / t.z; ctx.fillStyle = '#00aa00'; ctx.beginPath();
+              ctx.moveTo(p[0], p[1]-h); ctx.lineTo(p[0]-h*0.6, p[1]); ctx.lineTo(p[0]+h*0.6, p[1]); ctx.fill();
+            }
+          });
+          hud.innerText = `BlackDiamond 3D: [← →] Слалом между 3D-ёлками | Дистанция: ${gameScore} м`;
+        } else if (currentGame === 'varoom') {
+          if (keys['ArrowLeft']) playerX -= 0.12;
+          if (keys['ArrowRight']) playerX += 0.12;
+          gameScore++;
+          ctx.fillStyle = '#0000aa'; ctx.fillRect(0, 0, 656, 175);
+          ctx.fillStyle = '#00aa00'; ctx.fillRect(0, 175, 656, 175);
+          const lTop = project3D(-1.5 - playerX, 0, 20), rTop = project3D(1.5 - playerX, 0, 20);
+          const lBot = project3D(-3.5 - playerX, 0.8, 1), rBot = project3D(3.5 - playerX, 0.8, 1);
+          if (lTop && rTop && lBot && rBot) {
+            ctx.fillStyle = '#555555'; ctx.beginPath();
+            ctx.moveTo(lTop[0], 175); ctx.lineTo(rTop[0], 175); ctx.lineTo(rBot[0], 350); ctx.lineTo(lBot[0], 350); ctx.fill();
+          }
+          hud.innerText = `Varoom 3D: [← →] Удерживай болид на трассе | Очки: ${gameScore}`;
+        } else if (currentGame === 'castle') {
+          ctx.fillStyle = '#000080'; ctx.fillRect(0, 0, 656, 350);
+          ctx.fillStyle = '#aaaaaa'; ctx.fillRect(260, 280, 136, 70);
+          castleTargets.forEach(t => {
+            t.y += 0.6;
+            if (t.y > 280) { t.y = 40; t.x = 60 + Math.random()*530; }
+            ctx.fillStyle = '#ff55ff'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI*2); ctx.fill();
+          });
+          hud.innerText = `Castle Defense: Кликай мышкой по врагам, защищая замок! | Очки: ${gameScore}`;
+        }
+      }
+      requestAnimationFrame(loopTempleGames);
+    }
+    loopTempleGames();
+
+    function runIdeCode() {
+      const out = document.getElementById('ide-out'); out.innerHTML = '';
+      const log = msg => { out.innerHTML += `<div>&gt; ${msg}</div>`; };
+      try { new Function('log', document.getElementById('ide-code').value)(log); }
+      catch (err) { out.innerHTML += `<div style="color:#ff5555;">Ошибка: ${err.message}</div>`; }
+    }
+
+    function downloadWord() {
+      const blob = new Blob([document.getElementById('word-content').innerText], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Документ_Фёдор_Оз.txt'; a.click();
+    }
+    function calcExcelSum() {
+      let sum = 0; document.querySelectorAll('#excel-grid .num').forEach(i => sum += Number(i.value) || 0);
+      document.getElementById('excel-result').innerText = 'Итого: ' + sum;
+    }
+    const slides = [
+      { title: 'Фёдор Оз', text: 'Все игры TempleOS, Код-Студия, Google и Office в одной системе' },
+      { title: '5 встроенных игр TempleOS', text: 'AfterEgypt, X-Caliber, BlackDiamond, Varoom и Castle' },
+      { title: 'Сделано для программистов 🙂', text: 'Фёдор Оз v6.0' }
+    ];
+    let curSlide = 0;
+    function changeSlide(d) {
+      slides[curSlide].title = document.getElementById('ppt-title').value;
+      slides[curSlide].text = document.getElementById('ppt-text').value;
+      curSlide = (curSlide + d + slides.length) % slides.length;
+      document.getElementById('ppt-title').value = slides[curSlide].title;
+      document.getElementById('ppt-text').value = slides[curSlide].text;
+      document.getElementById('slide-num').innerText = `Слайд ${curSlide + 1} из ${slides.length}`;
+    }
+    function setCustomWallpaper(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => document.body.style.backgroundImage = `url(${ev.target.result})`; r.readAsDataURL(f);
+    }
+    function setPresetWall(bg) { document.body.style.backgroundImage = bg; }
+    setInterval(() => {
+      document.getElementById('clock').innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }, 1000);
+  </script>
+</body>
+</html>
